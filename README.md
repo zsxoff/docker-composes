@@ -9,9 +9,7 @@ My collection of Docker Compose services. Not for production. You don't need thi
 
 ## Table of content
 
-| Folder                                                                                               | Components                                                          |
-| :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
-| [kafka-confluentinc-zookeeper-kafkaui-7.6](docker-composes/kafka-confluentinc-zookeeper-kafkaui-7.6) | Confluent Kafka 7.6 + Confluent Zookeeper 7.6 + UI for Apache Kafka |
+- [Confluent Kafka 7.6 + Confluent Zookeeper 7.6 + UI for Apache Kafka](docker-composes/kafka-confluentinc-zookeeper-kafkaui-7.6)
 
 ## License
 
