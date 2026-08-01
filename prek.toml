@@ -27,25 +27,14 @@ hooks = [
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
 rev = "v1.2.5"
 hooks = [
-  {
-    id = "tombi-format",
-    additional_dependencies = ["--index-url=https://pypi.org/simple"]
-  },
-  {
-    id = "tombi-lint",
-    additional_dependencies = ["--index-url=https://pypi.org/simple"]
-  }
+  { id = "tombi-format" },
+  { id = "tombi-lint" },
 ]
 
 [[repos]]
 repo = "https://github.com/adrienverge/yamllint"
 rev = "v1.38.0"
-hooks = [
-  {
-    id = "yamllint",
-    additional_dependencies = ["--index-url=https://pypi.org/simple"]
-  }
-]
+hooks = [{ id = "yamllint" }]
 
 [[repos]]
 repo = "https://github.com/gitleaks/gitleaks"
