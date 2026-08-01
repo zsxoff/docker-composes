@@ -1,13 +1,18 @@
 # docker-composes
 
-My collection of Docker Compose services. Not for production. You don't need this.
+My collection of Docker Compose services. Not for production!
 
 ## Breaking changes disclaimer
 
 > [!WARNING]
 > Sometimes I'll rename or delete folders and files. You're free to copy them and save them in separate directories so you don't lose important files in the future. Your only witness is the commit hashes to the `main` branch.
 
-## Table of content
+## License disclaimer
+
+> [!WARNING]
+> Some components have a proprietary license that restricts commercial use. I use these Docker Compose files for personal learning, not for commercial purposes, and you should do the same.
+
+## Table of Contents
 
 - [Confluent Kafka 7.6 + Confluent Zookeeper 7.6 + UI for Apache Kafka](docker-composes/kafka-confluentinc-zookeeper-kafkaui-7.6)
 
