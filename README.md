@@ -14,7 +14,7 @@ My collection of Docker Compose services. Not for production!
 
 ## Table of Contents
 
-- [Confluent Kafka 7.6 + Confluent Zookeeper 7.6 + UI for Apache Kafka](docker-composes/kafka-confluentinc-zookeeper-kafkaui-7.6)
+- [Confluent Kafka 7.6 + Confluent Zookeeper 7.6 + UI for Apache Kafka](kafka-confluentinc-zookeeper-kafkaui-7.6)
 
 ## License
 
