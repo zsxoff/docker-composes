@@ -1,0 +1,152 @@
+---
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.12
+    restart: unless-stopped
+    networks:
+      - kafka
+    expose:
+      - 2181 # Connection for Broker
+      - 2888 # Connection for Follower
+      - 3888 # Connection for Leader election
+    environment:
+      ZOOKEEPER_SERVER_ID: 1
+      ZOOKEEPER_INIT_LIMIT: 5
+      ZOOKEEPER_SYNC_LIMIT: 2
+      ZOOKEEPER_TICK_TIME: 2000
+      ZOOKEEPER_CLIENT_PORT: 2181
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.12
+    restart: unless-stopped
+    depends_on:
+      - zookeeper
+    networks:
+      - kafka
+    expose:
+      - 29092 # Connection for internal client
+    ports:
+      - "127.0.0.1:9093:9093"
+    environment:
+      # Heap
+      KAFKA_HEAP_OPTS: "-Xms512m -Xmx1024m"
+      # Logs
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # Logging
+      KAFKA_LOG4J_LOGGERS: kafka.controller=WARN
+      KAFKA_LOG4J_ROOT_LOGLEVEL: INFO
+      KAFKA_TOOLS_LOG4J_LOGLEVEL: INFO
+      # The maximum size of a log segment file
+      KAFKA_LOG_SEGMENT_BYTES: 1073741824
+      # Broker
+      KAFKA_BROKER_ID: 0
+      KAFKA_BROKER_ID_GENERATION_ENABLE: false
+      KAFKA_BROKER_HEARTBEAT_INTERVAL_MS: 2000
+      KAFKA_BROKER_RACK:
+      KAFKA_BROKER_SESSION_TIMEOUT_MS: 9000
+      # Listeners
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,OUTSIDE://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,OUTSIDE:PLAINTEXT
+      # Zookeeper connect
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # Compression type ('gzip', 'snappy', 'lz4', 'zstd' or 'producer')
+      KAFKA_COMPRESSION_TYPE: producer
+      # Disable Confluent metrics
+      KAFKA_CONFLUENT_SUPPORT_METRICS_ENABLE: false
+      # Enable controlled shutdown of the server (Set to 'true' if Kafka in cluster)
+      KAFKA_CONTROLLED_SHUTDOWN_ENABLE: false
+      KAFKA_CONTROLLED_SHUTDOWN_MAX_RETRIES: 5
+      KAFKA_CONTROLLED_SHUTDOWN_RETRY_BACKOFF_MS: 5000
+      # Default replication factors for automatically created topics
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      # The default number of log partitions per topic
+      KAFKA_NUM_PARTITIONS: 3
+      # Enables delete topic. Delete topic through the admin tool will have no effect if
+      # this config is turned off.
+      KAFKA_DELETE_TOPIC_ENABLE: true
+      # Enable auto creation of topic on the server
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      # The number of milliseconds to keep a log file before deleting it (1 week)
+      KAFKA_LOG_RETENTION_MS: 604800000
+      # The number of threads per data directory to be used for log recovery at startup
+      # and flushing at shutdown
+      KAFKA_NUM_RECOVERY_THREADS_PER_DATA_DIR: 1
+      # The replication factor for the offsets topic, "__consumer_offsets" (set higher
+      # to ensure availability).
+      #
+      # Internal topic creation will fail until the cluster size meets this replication
+      # factor requirement.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      # When a producer sets acks to "all" (or "-1"), min.insync.replicas specifies the
+      # minimum number of replicas that must acknowledge a write for the write to be
+      # considered successful.
+      #
+      # If this minimum cannot be met, then the producer will raise an exception (either
+      # NotEnoughReplicas or NotEnoughReplicasAfterAppend).
+      #
+      # When used together, min.insync.replicas and acks allow you to enforce greater
+      # durability guarantees.
+      #
+      # A typical scenario would be to create a topic with a replication factor of 3,
+      # set min.insync.replicas to 2, and produce with acks of "all". This will ensure
+      # that the producer raises an exception if a majority of replicas do not receive a
+      # write.
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+
+  kafka-init:
+    image: confluentinc/cp-kafka:7.6.12
+    restart: "no"
+    depends_on:
+      - kafka
+    networks:
+      - kafka
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      "
+      # blocks until kafka is reachable
+      kafka-topics --bootstrap-server kafka:29092 --list
+
+      echo -e 'Creating kafka topics'
+
+      kafka-topics --bootstrap-server kafka:29092 \\
+        --create \\
+        --if-not-exists \\
+        --topic my-topic-1 \\
+        --replication-factor 1 \\
+        --partitions 1
+
+      kafka-topics --bootstrap-server kafka:29092 \\
+        --create \\
+        --if-not-exists \\
+        --topic my-topic-2 \\
+        --replication-factor 1 \\
+        --partitions 1
+
+      echo -e 'Successfully created the following topics:'
+      kafka-topics --bootstrap-server kafka:29092 --list
+      "
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    restart: unless-stopped
+    depends_on:
+      - kafka
+    networks:
+      - kafka
+    expose:
+      - 8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      # https://docs.kafka-ui.provectus.io/configuration/configuration-file
+      DYNAMIC_CONFIG_ENABLED: "false"
+      AUTH_TYPE: "LOGIN_FORM"
+      SPRING_SECURITY_USER_NAME: admin
+      SPRING_SECURITY_USER_PASSWORD: admin
+      KAFKA_CLUSTERS_0_NAME: main
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+
+networks:
+  kafka:
+    driver: bridge
